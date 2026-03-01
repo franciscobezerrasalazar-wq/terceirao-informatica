@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terceirão INF — 2k26</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Bebas+Neue&family=Barlow+Condensed:wght@300;400;600;700;800&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:#030712;color:#eef0ff;}
+
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 100% 80% at 10% 65%,#0a1240 0%,transparent 55%),
+    radial-gradient(ellipse 70% 60% at 92% 20%,#080e35 0%,transparent 50%),
+    #030712;
+}
+.glow{
+  position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 55% 45% at 50% 52%,rgba(20,45,150,.16) 0%,transparent 65%);
+  animation:gp 8s ease-in-out infinite alternate;
+}
+@keyframes gp{from{opacity:.4;transform:scale(1)}to{opacity:.9;transform:scale(1.1)}}
+
+.grain{
+  position:fixed;inset:0;z-index:210;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.vig{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 72% 72% at 50% 50%,transparent 30%,rgba(2,4,14,.97) 100%);
+}
+.scan{
+  position:fixed;left:0;right:0;height:1px;
+  background:rgba(255,255,255,.018);z-index:2;pointer-events:none;
+  animation:sc 14s linear infinite;
+}
+@keyframes sc{from{top:-2px}to{top:100vh}}
+
+.bar{position:fixed;left:0;right:0;z-index:160;background:#000;transition:height 1.8s cubic-bezier(.76,0,.24,1);}
+#bt{top:0;height:0;}#bb{bottom:0;height:0;}
+#bt.on{height:11vh;}#bb.on{height:11vh;}
+
+/* PLAY SCREEN */
+#playBtn{
+  position:fixed;inset:0;z-index:300;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:#030712;cursor:pointer;transition:opacity .6s;
+}
+#playBtn .pb-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(40px,8vw,88px);
+  color:#eef0ff;letter-spacing:5px;margin-bottom:10px;
+  text-shadow:0 0 50px rgba(60,100,255,.25);
+}
+#playBtn .pb-sub{
+  font-family:'Space Mono',monospace;
+  font-size:clamp(9px,1.1vw,12px);
+  letter-spacing:6px;text-transform:uppercase;
+  color:rgba(238,240,255,.25);margin-bottom:52px;
+}
+#playBtn .pb-circle{
+  width:72px;height:72px;border-radius:50%;
+  border:1.5px solid rgba(238,240,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  transition:border-color .3s,box-shadow .3s;
+}
+#playBtn:hover .pb-circle{
+  border-color:rgba(238,240,255,.6);
+  box-shadow:0 0 30px rgba(80,130,255,.2);
+}
+#playBtn .pb-label{
+  font-family:'Space Mono',monospace;font-size:10px;
+  letter-spacing:4px;text-transform:uppercase;
+  color:rgba(238,240,255,.25);margin-top:18px;
+}
+
+/* STAGE */
+.stage{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;}
+.sc{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;padding:12vh 8vw;
+}
+.sc.on{pointer-events:all;}
+
+/* SC1 */
+#sc1 .pergunta{
+  font-family:'Barlow Condensed',sans-serif;
+  font-weight:300;
+  font-size:clamp(24px,4.8vw,62px);
+  line-height:1.24;color:#eef0ff;text-align:center;
+  opacity:0;transform:translateY(22px);max-width:840px;letter-spacing:.3px;
+}
+#sc1 .pergunta .hl{font-weight:800;color:#eef0ff;}
+#sc1 .pergunta .dim{font-weight:700;color:rgba(160,185,255,.7);}
+#sc1 .detalhe{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1vw,11px);
+  letter-spacing:5px;color:rgba(238,240,255,.18);
+  margin-top:32px;opacity:0;text-transform:uppercase;
+}
+
+/* SC2 */
+#sc2 .bloco{text-align:center;max-width:920px;}
+#sc2 .linha{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(44px,9vw,112px);
+  line-height:.92;color:#eef0ff;letter-spacing:3px;
+  opacity:0;
+  text-shadow:0 0 60px rgba(50,100,255,.12);
+}
+#sc2 .linha.fl{transform:translateX(-50px);}
+#sc2 .linha.fr{transform:translateX(50px);}
+#sc2 .linha.fb{transform:translateY(28px);}
+#sc2 .tick{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1vw,11px);
+  letter-spacing:6px;text-transform:uppercase;
+  color:rgba(238,240,255,.2);margin-top:26px;opacity:0;
+}
+
+/* SC3 */
+#sc3 .verd{text-align:center;max-width:800px;}
+#sc3 .small{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1.1vw,11px);
+  letter-spacing:6px;text-transform:uppercase;
+  color:rgba(238,240,255,.22);opacity:0;margin-bottom:24px;
+}
+#sc3 .big{
+  font-family:'Barlow Condensed',sans-serif;font-weight:300;
+  font-size:clamp(28px,5.5vw,68px);line-height:1.14;
+  color:#eef0ff;opacity:0;transform:translateY(22px);letter-spacing:.2px;
+}
+#sc3 .big strong{font-weight:800;}
+#sc3 .codetag{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1vw,11px);
+  color:rgba(100,140,255,.4);letter-spacing:2px;margin-top:28px;opacity:0;
+}
+
+/* SC4 */
+#sc4 .wrap{text-align:center;position:relative;}
+#sc4 .pre{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1vw,11px);
+  letter-spacing:7px;text-transform:uppercase;
+  color:rgba(238,240,255,.2);margin-bottom:20px;opacity:0;
+}
+#sc4 .logo{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(68px,14vw,190px);line-height:.88;
+  color:#eef0ff;letter-spacing:3px;
+  opacity:0;transform:scale(.87);
+  text-shadow:0 0 130px rgba(80,140,255,.55),0 3px 0 rgba(0,0,20,.8);
+  position:relative;
+}
+#sc4 .logo::before,#sc4 .logo::after{
+  content:attr(data-t);position:absolute;inset:0;
+  font-family:'Bebas Neue',sans-serif;font-size:inherit;letter-spacing:inherit;
+  opacity:0;pointer-events:none;
+}
+#sc4 .logo.g::before{color:#5080ff;opacity:.6;animation:gA .22s steps(2) forwards;}
+#sc4 .logo.g::after {color:#ff3d4a;opacity:.4;animation:gB .22s steps(2) forwards;}
+@keyframes gA{
+  0%  {clip-path:inset(18% 0 68% 0);transform:translate(-6px,0);}
+  40% {clip-path:inset(42% 0 38% 0);transform:translate(6px,0);}
+  70% {clip-path:inset(65% 0 15% 0);transform:translate(-3px,0);}
+  100%{clip-path:inset(0 0 100% 0);}
+}
+@keyframes gB{
+  0%  {clip-path:inset(4%  0 82% 0);transform:translate(6px,0);}
+  40% {clip-path:inset(33% 0 48% 0);transform:translate(-6px,0);}
+  70% {clip-path:inset(60% 0 20% 0);transform:translate(3px,0);}
+  100%{clip-path:inset(0 0 100% 0);}
+}
+#sc4 .sub{
+  font-family:'Space Mono',monospace;font-size:clamp(10px,1.2vw,13px);
+  color:rgba(140,170,255,.45);letter-spacing:5px;
+  margin-top:10px;opacity:0;text-transform:uppercase;
+}
+#sc4 .rule{
+  width:0;height:1px;background:rgba(255,255,255,.08);
+  margin:28px auto;transition:width 1.1s cubic-bezier(.76,0,.24,1);
+}
+#sc4 .rule.on{width:320px;}
+#sc4 .hw{opacity:0;}
+#sc4 .siga{
+  font-family:'Space Mono',monospace;font-size:clamp(9px,1vw,11px);
+  letter-spacing:7px;text-transform:uppercase;
+  color:rgba(238,240,255,.24);margin-bottom:20px;
+}
+#sc4 .handles{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+#sc4 .card{
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:14px 34px;
+  border:1.5px solid rgba(255,255,255,.14);border-radius:3px;
+  background:rgba(255,255,255,.03);backdrop-filter:blur(10px);
+  position:relative;overflow:hidden;
+}
+#sc4 .card::after{
+  content:'';position:absolute;top:0;left:-130%;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+  animation:sh 4.5s ease-in-out infinite;
+}
+#sc4 .card:nth-child(2)::after{animation-delay:2s;}
+@keyframes sh{0%{left:-130%}50%{left:150%}100%{left:150%}}
+#sc4 .hname{font-family:'Space Mono',monospace;font-size:clamp(13px,1.8vw,19px);color:#eef0ff;letter-spacing:1px;}
+#sc4 .hrole{font-family:'Space Mono',monospace;font-size:clamp(8px,.9vw,10px);letter-spacing:4px;text-transform:uppercase;color:rgba(238,240,255,.28);}
+
+.flash{position:fixed;inset:0;z-index:500;background:#fff;opacity:0;pointer-events:none;}
+#dino{
+  position:fixed;bottom:10vh;left:-100px;z-index:25;font-size:23px;
+  filter:brightness(0) invert(1) opacity(.35);opacity:0;
+  animation:ds .13s steps(1) infinite;
+}
+@keyframes ds{50%{transform:translateY(-3px);}}
+</style>
+</head>
+<body>
+<div class="flash" id="fl"></div>
+<div class="bg"></div><div class="glow"></div>
+<div class="vig"></div><div class="grain"></div><div class="scan"></div>
+<div class="bar" id="bt"></div><div class="bar" id="bb"></div>
+<div id="dino">🦖</div>
+
+<div id="playBtn">
+  <div class="pb-title">TERCEIRÃO INF</div>
+  <div class="pb-sub">2 k 2 6 · informática</div>
+  <div class="pb-circle">
+    <svg width="22" height="26" viewBox="0 0 22 26" fill="none">
+      <path d="M2 2L20 13L2 24V2Z" fill="#eef0ff"/>
+    </svg>
+  </div>
+  <div class="pb-label">toque para reproduzir</div>
+</div>
+
+<div class="stage">
+  <div class="sc" id="sc1">
+    <div class="pergunta" id="p1">
+      você já ouviu falar<br>
+      no <span class="dim"><span class="hl">melhor terceirão</span></span><br>
+      que essa escola já viu?
+    </div>
+    <div class="detalhe" id="p2">informática · 2k26</div>
+  </div>
+
+  <div class="sc" id="sc2">
+    <div class="bloco">
+      <div class="linha fl" id="l1">NÃO FORAM</div>
+      <div class="linha fr" id="l2">OS PRIMEIROS.</div>
+      <div class="linha fb" id="l3">MAS VÃO SER</div>
+      <div class="linha fl" id="l4">OS INESQUECÍVEIS.</div>
+      <div class="tick"    id="l5">terceirão inf · turma 3°</div>
+    </div>
+  </div>
+
+  <div class="sc" id="sc3">
+    <div class="verd">
+      <div class="small"   id="v0">o perfil chegou</div>
+      <div class="big"     id="v1">tudo que acontece<br>dentro dessa turma —<br><strong>você vai ver primeiro.</strong></div>
+      <div class="codetag" id="v2">// sem filtro. sem script. só a real.</div>
+    </div>
+  </div>
+
+  <div class="sc" id="sc4">
+    <div class="wrap">
+      <div class="pre"  id="r0">terceirão informática</div>
+      <div class="logo" id="logo" data-t="TERCEIRÃO INF">TERCEIRÃO INF</div>
+      <div class="sub"  id="rsub">informática · 2k26</div>
+      <div class="rule" id="rule"></div>
+      <div class="hw"   id="hw">
+        <div class="siga">siga os perfis</div>
+        <div class="handles">
+          <div class="card"><div class="hname">@300inf_</div><div class="hrole">sala</div></div>
+          <div class="card"><div class="hname">@dkevinzx</div><div class="hrole">editor</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   TRILHA — SUSPENSE CINEMATOGRÁFICO
+   Inspiração: Hans Zimmer / Interstellar / horror score
+   Técnicas: drones, cluster chords, reverse swell,
+             heartbeat bass, dissonance, stingers
+═══════════════════════════════════════════════════════ */
+let ctx, master;
+
+function initAudio(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain();
+  master.gain.value = 0;
+  master.connect(ctx.destination);
+  // fade in bem suave
+  master.gain.linearRampToValueAtTime(0.55, ctx.currentTime + 3);
+}
+
+// ─── REVERB GRANDE (tipo catedral / espaço) ───
+function makeReverb(decay=5, wet=0.85){
+  const conv = ctx.createConvolver();
+  const len = ctx.sampleRate * decay;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for(let c=0;c<2;c++){
+    const d = buf.getChannelData(c);
+    for(let i=0;i<len;i++){
+      d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 1.8);
+    }
+  }
+  conv.buffer = buf;
+  const dry = ctx.createGain(); dry.gain.value = 1-wet;
+  const wetG = ctx.createGain(); wetG.gain.value = wet;
+  // retorna nó de entrada e de saída
+  return { conv, dry, wetG };
+}
+
+function connectReverb(src, rev, dest){
+  src.connect(rev.dry); rev.dry.connect(dest);
+  src.connect(rev.conv); rev.conv.connect(rev.wetG); rev.wetG.connect(dest);
+}
+
+// ─── DRONE GRAVE CONTÍNUO ───
+// Frequência muito baixa, tipo "rumble" de trailer
+function drone(freq, start, dur, vol=0.04, detune=0){
+  const osc = ctx.createOscillator();
+  const g   = ctx.createGain();
+  const rev = makeReverb(6, 0.7);
+  const filter = ctx.createBiquadFilter();
+  filter.type='lowpass'; filter.frequency.value=200;
+
+  osc.type='sawtooth'; osc.frequency.value=freq; osc.detune.value=detune;
+  g.gain.setValueAtTime(0, start);
+  g.gain.linearRampToValueAtTime(vol, start+2);
+  g.gain.setValueAtTime(vol, start+dur-2);
+  g.gain.linearRampToValueAtTime(0, start+dur);
+
+  osc.connect(filter); filter.connect(g);
+  connectReverb(g, rev, master);
+  osc.start(start); osc.stop(start+dur+0.5);
+}
+
+// ─── CLUSTER STRINGS (notas muito próximas = tensão) ───
+function clusterStrings(rootFreq, start, dur, vol=0.025){
+  const rev = makeReverb(4, 0.9);
+  // cluster de 4 notas meio-tom acima de cada uma — dissonante
+  [0, 1.02, 1.059, 1.122, 1.189].forEach((ratio, i)=>{
+    const osc = ctx.createOscillator();
+    const g   = ctx.createGain();
+    osc.type='sine';
+    osc.frequency.value = rootFreq * ratio;
+    osc.detune.value = (Math.random()-0.5)*8; // micro detuning
+
+    g.gain.setValueAtTime(0, start + i*0.1);
+    g.gain.linearRampToValueAtTime(vol, start + i*0.1 + 0.5);
+    g.gain.setValueAtTime(vol, start+dur-0.6);
+    g.gain.linearRampToValueAtTime(0, start+dur);
+
+    osc.connect(g);
+    connectReverb(g, rev, master);
+    osc.start(start); osc.stop(start+dur+0.5);
+  });
+}
+
+// ─── HEARTBEAT / BATIDA CARDÍACA ───
+function heartbeat(start, interval, count, vol=0.12){
+  for(let i=0;i<count;i++){
+    const t = start + i*interval;
+    // primeiro bum
+    [()=>{
+      const osc=ctx.createOscillator(); const g=ctx.createGain();
+      osc.type='sine'; osc.frequency.setValueAtTime(58,t);
+      osc.frequency.exponentialRampToValueAtTime(28,t+0.1);
+      g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+      osc.connect(g); g.connect(master); osc.start(t); osc.stop(t+0.2);
+    },
+    // segundo bum (mais leve, +120ms)
+    ()=>{
+      const t2=t+0.12;
+      const osc=ctx.createOscillator(); const g=ctx.createGain();
+      osc.type='sine'; osc.frequency.setValueAtTime(52,t2);
+      osc.frequency.exponentialRampToValueAtTime(24,t2+0.09);
+      g.gain.setValueAtTime(vol*0.6,t2); g.gain.exponentialRampToValueAtTime(0.001,t2+0.14);
+      osc.connect(g); g.connect(master); osc.start(t2); osc.stop(t2+0.2);
+    }].forEach(fn=>fn());
+  }
+}
+
+// ─── STINGER (susto súbito, baixo volume) ───
+function stinger(start, vol=0.08){
+  const rev = makeReverb(3, 0.8);
+  // acorde dissonante rápido
+  [130.81, 138.59, 155.56, 207.65].forEach((f,i)=>{
+    const osc=ctx.createOscillator(); const g=ctx.createGain();
+    osc.type='sawtooth'; osc.frequency.value=f;
+    g.gain.setValueAtTime(vol,start); g.gain.exponentialRampToValueAtTime(0.001,start+0.9);
+    osc.connect(g); connectReverb(g, rev, master);
+    osc.start(start); osc.stop(start+1.2);
+  });
+}
+
+// ─── SWELL (subida lenta e assustadora) ───
+function swell(start, dur, topVol=0.06){
+  const rev = makeReverb(5, 0.85);
+  // noise branco filtrado sobe lentamente
+  const buf = ctx.createBuffer(1, ctx.sampleRate*dur, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for(let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+  const src = ctx.createBufferSource(); src.buffer=buf;
+  const filter=ctx.createBiquadFilter();
+  filter.type='bandpass'; filter.frequency.value=400; filter.Q.value=0.8;
+  const g=ctx.createGain();
+  g.gain.setValueAtTime(0,start);
+  g.gain.linearRampToValueAtTime(topVol,start+dur*0.85);
+  g.gain.linearRampToValueAtTime(0,start+dur);
+  src.connect(filter); filter.connect(g);
+  connectReverb(g, rev, master);
+  src.start(start); src.stop(start+dur+0.3);
+}
+
+// ─── PAD ESCURO (notas longas e sombrias) ───
+function darkPad(freqs, start, dur, vol=0.03){
+  const rev = makeReverb(6, 0.92);
+  freqs.forEach((f,i)=>{
+    const osc=ctx.createOscillator(); const g=ctx.createGain();
+    osc.type='sine'; osc.frequency.value=f;
+    osc.detune.value=(Math.random()-0.5)*6;
+    g.gain.setValueAtTime(0, start+i*0.15);
+    g.gain.linearRampToValueAtTime(vol, start+i*0.15+1.2);
+    g.gain.setValueAtTime(vol, start+dur-1.5);
+    g.gain.linearRampToValueAtTime(0, start+dur);
+    osc.connect(g); connectReverb(g, rev, master);
+    osc.start(start); osc.stop(start+dur+0.5);
+  });
+}
+
+// ─── NOTA LONGA ASSUSTADORA (tipo Psycho / Jaws) ───
+function longNote(freq, start, dur, vol=0.05, vib=false){
+  const osc=ctx.createOscillator(); const g=ctx.createGain();
+  const rev=makeReverb(4,0.8);
+  osc.type='triangle'; osc.frequency.value=freq;
+  if(vib){
+    const lfo=ctx.createOscillator(); const lfoG=ctx.createGain();
+    lfo.frequency.value=4; lfoG.gain.value=3;
+    lfo.connect(lfoG); lfoG.connect(osc.frequency);
+    lfo.start(start+dur*0.5); lfo.stop(start+dur);
+  }
+  g.gain.setValueAtTime(0,start);
+  g.gain.linearRampToValueAtTime(vol,start+0.8);
+  g.gain.setValueAtTime(vol,start+dur-0.8);
+  g.gain.linearRampToValueAtTime(0,start+dur);
+  osc.connect(g); connectReverb(g,rev,master);
+  osc.start(start); osc.stop(start+dur+0.5);
+}
+
+// ─── TREMOLO STRING (tipo corda de violino assustada) ───
+function tremoloString(freq, start, dur, vol=0.03){
+  const rev=makeReverb(3.5,0.88);
+  // simula tremolo com LFO de amplitude rápido
+  const osc=ctx.createOscillator(); 
+  const g=ctx.createGain();
+  const lfo=ctx.createOscillator(); const lfoG=ctx.createGain();
+  osc.type='sawtooth'; osc.frequency.value=freq;
+  lfo.frequency.value=14; lfoG.gain.value=vol*0.8;
+  g.gain.setValueAtTime(vol*0.2,start);
+  g.gain.linearRampToValueAtTime(vol,start+1);
+  g.gain.setValueAtTime(vol,start+dur-0.5);
+  g.gain.linearRampToValueAtTime(0,start+dur);
+  lfo.connect(lfoG); lfoG.connect(g.gain);
+  osc.connect(g); connectReverb(g,rev,master);
+  osc.start(start); lfo.start(start+0.5); 
+  osc.stop(start+dur+0.3); lfo.stop(start+dur+0.3);
+}
+
+function buildSuspenseScore(){
+  const now = ctx.currentTime;
+
+  /* ── CENA 1 (0–10s): Silêncio pesado, drone subindo ── */
+  drone(36, now+0.5, 12, 0.045);                    // sub-bass drone
+  drone(54, now+1.5, 11, 0.025, +7);               // harmonico leve
+  darkPad([73.42, 87.31, 110.00], now+1, 10, 0.028);// pad escuro
+  longNote(110.00, now+3, 8, 0.035);                 // nota assustadora
+
+  /* ── CENA 2 (10–20s): Coração começa, tensão sobe ── */
+  heartbeat(now+10, 1.1, 9, 0.10);                  // batida cardíaca
+  swell(now+11, 7, 0.055);                           // swell crescendo
+  clusterStrings(130.81, now+12, 9, 0.022);          // cluster dissonante
+  drone(29, now+11, 10, 0.05);                       // drone mais grave
+  tremoloString(146.83, now+14, 7, 0.028);           // tremolo string
+  stinger(now+18.5, 0.06);                           // pequeno susto
+
+  /* ── CENA 3 (20–30s): Clímax de suspense ── */
+  heartbeat(now+20, 0.85, 12, 0.13);                // coração acelera
+  swell(now+21, 8, 0.07);
+  drone(24, now+20, 11, 0.055);                      // drone pesadíssimo
+  clusterStrings(155.56, now+22, 9, 0.025);
+  tremoloString(207.65, now+23, 8, 0.03);
+  longNote(77.78, now+24, 7, 0.045, true);           // nota com vibrato
+  stinger(now+27.5, 0.07);
+
+  /* ── CENA 4 (30–42s): Resolve + peso solene ── */
+  // batida desacelera, resolve em algo mais solene
+  heartbeat(now+30, 1.3, 5, 0.09);
+  darkPad([55.00, 65.41, 82.41, 98.00], now+30, 12, 0.035);
+  drone(36, now+30, 12, 0.04);
+  longNote(110.00, now+32, 10, 0.04);
+  swell(now+33, 6, 0.04);
+  // fade out final
+  setTimeout(()=>{
+    master.gain.linearRampToValueAtTime(0, ctx.currentTime + 5);
+  }, 38000);
+}
+
+/* ═══════════════════════════════════════
+   ANIMAÇÃO
+═══════════════════════════════════════ */
+const $=id=>document.getElementById(id);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function reveal(el,dur=0.72){
+  return new Promise(r=>{
+    el.style.transition=`opacity ${dur}s cubic-bezier(.4,0,.2,1),transform ${dur}s cubic-bezier(.16,1,.3,1)`;
+    el.style.opacity='1';
+    el.style.transform='translateY(0) translateX(0) scale(1)';
+    setTimeout(r,dur*1000);
+  });
+}
+function scene(id){
+  document.querySelectorAll('.sc').forEach(s=>{s.style.opacity='0';s.classList.remove('on');});
+  $(id).classList.add('on');$(id).style.opacity='1';
+}
+async function flash(ms=110,str=.3){
+  const f=$('fl');
+  f.style.transition='none';f.style.opacity=String(str);
+  await wait(ms);
+  f.style.transition=`opacity ${ms*3.2}ms ease`;f.style.opacity='0';
+  await wait(ms*3.2);
+}
+function glitch(el){el.classList.add('g');setTimeout(()=>el.classList.remove('g'),300);}
+function runDino(){
+  const d=$('dino');
+  d.style.transition='opacity .3s';d.style.opacity='.35';
+  d.style.left='-80px';void d.offsetWidth;
+  d.style.transition='left 3.2s linear,opacity .4s';d.style.left='108vw';
+  setTimeout(()=>{d.style.opacity='0';},3000);
+}
+
+async function run(){
+  await wait(400);
+  $('bt').classList.add('on');$('bb').classList.add('on');
+  await wait(1200);
+
+  // SC1
+  scene('sc1');
+  $('p1').style.transform='translateY(22px)';
+  await wait(50);
+  await reveal($('p1'),1.2);
+  await wait(600);
+  await reveal($('p2'),.45);
+  await wait(2500);
+  await flash(100,.25);
+
+  // SC2
+  scene('sc2');
+  await wait(160);
+  await reveal($('l1'),.55);await wait(240);
+  await reveal($('l2'),.55);await wait(240);
+  await reveal($('l3'),.55);await wait(240);
+  await reveal($('l4'),.58);await wait(130);
+  await reveal($('l5'),.4);
+  await wait(2000);
+  glitch($('l1'));glitch($('l4'));
+  await wait(200);
+  await flash(95,.28);
+
+  // SC3
+  scene('sc3');
+  await wait(180);
+  await reveal($('v0'),.4);await wait(270);
+  $('v1').style.transform='translateY(22px)';
+  await reveal($('v1'),1.0);
+  await wait(520);
+  await reveal($('v2'),.5);
+  runDino();
+  await wait(3000);
+  await flash(140,.48);
+
+  // SC4
+  scene('sc4');
+  await wait(90);
+  await reveal($('r0'),.4);await wait(190);
+
+  const logo=$('logo');
+  logo.style.transform='scale(.86)';logo.style.opacity='0';
+  await wait(30);
+  logo.style.transition='opacity 1.2s cubic-bezier(.16,1,.3,1),transform 1.2s cubic-bezier(.16,1,.3,1)';
+  logo.style.opacity='1';logo.style.transform='scale(1)';
+  await wait(500);
+
+  await reveal($('rsub'),.5);await wait(280);
+  $('rule').classList.add('on');await wait(900);
+  await reveal($('hw'),.78);
+
+  const seq=[3200,2500,5800,2000];let gi=0;
+  const sg=()=>setTimeout(()=>{glitch(logo);sg();},seq[gi++%seq.length]);
+  sg();
+
+  let s=1,dir=1;
+  setInterval(()=>{s+=dir*.0003;if(s>1.01||s<.998)dir*=-1;logo.style.transform=`scale(${s})`;},30);
+}
+
+// PLAY
+$('playBtn').addEventListener('click',()=>{
+  initAudio();
+  buildSuspenseScore();
+  $('playBtn').style.opacity='0';
+  setTimeout(()=>{$('playBtn').style.display='none';run();},550);
+},{once:true});
+</script>
+</body>
+</html>
